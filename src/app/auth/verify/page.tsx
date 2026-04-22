@@ -30,7 +30,7 @@ export default function VerifyPage() {
             setBusy(true);
             setMsg(null);
             try {
-              await verify({ email, verification_token: token });
+              await verify({ email, token: token });
               setMsg({ kind: "success", text: "Verified. You can now login." });
             } catch (e) {
               setMsg({ kind: "error", text: e instanceof Error ? e.message : "Verification failed" });

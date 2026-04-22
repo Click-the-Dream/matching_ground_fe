@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { login } from "@/lib/api/auth";
 import { setTokens } from "@/lib/auth/tokens";
+import { putMyGeolocation } from "@/lib/api/users";
 import { AuthCard } from "@/components/layout/AuthCard";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -35,7 +36,30 @@ export default function LoginPage() {
             try {
               const tokens = await login({ email, password });
               setTokens(tokens);
-              router.push("/");
+              
+              // Request geolocation
+              if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                  async (position) => {
+                    try {
+                      await putMyGeolocation({
+                        lat: position.coords.latitude,
+                        lon: position.coords.longitude,
+                      });
+                    } catch (geolocationError) {
+                      console.error("Failed to send geolocation:", geolocationError);
+                    }
+                    router.push("/");
+                  },
+                  (error) => {
+                    console.error("Geolocation error:", error);
+                    // Redirect to home even if geolocation fails
+                    router.push("/");
+                  }
+                );
+              } else {
+                router.push("/");
+              }
             } catch (e) {
               setMsg({ kind: "error", text: e instanceof Error ? e.message : "Login failed" });
             } finally {
